@@ -15,3 +15,7 @@ add_library(lab2_lib
     src/Management.cpp
 )
 target_include_directories(lab2_lib PUBLIC include)
+
+# === Demo CLI ===
+add_executable(lab2_cli src/demo.cpp)
+target_link_libraries(lab2_cli PRIVATE lab2_lib)
