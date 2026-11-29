@@ -7,5 +7,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # === Domain model library ===
 add_library(lab2_lib
     src/Common.cpp
+    src/People.cpp
 )
 target_include_directories(lab2_lib PUBLIC include)
