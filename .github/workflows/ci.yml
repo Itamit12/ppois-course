@@ -61,9 +61,53 @@ jobs:
         name: ${{ matrix.artifact_name }}
         path: ${{ matrix.artifact_path }}
 
+  build-and-test-lab2:
+    name: Lab 2 build on ${{ matrix.os }}
+    needs: static-analysis
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: lab2_cli_linux
+            artifact_path: lab2/build/lab2_cli
+          - os: windows-latest
+            artifact_name: lab2_cli.exe
+            artifact_path: lab2/build/Debug/lab2_cli.exe
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install dependencies (Linux)
+      if: matrix.os == 'ubuntu-latest'
+      run: sudo apt-get update && sudo apt-get install -y cmake g++
+
+    - name: Configure CMake
+      run: cmake -S lab2 -B lab2/build -DCMAKE_BUILD_TYPE=Debug
+
+    - name: Build
+      run: cmake --build lab2/build --config Debug --parallel
+
+    - name: Run tests
+      run: ctest --test-dir lab2/build -C Debug --output-on-failure
+
+    - name: Check model requirements (Linux)
+      if: matrix.os == 'ubuntu-latest'
+      run: python3 lab2/scripts/check_model.py
+
+    - name: Check model requirements (Windows)
+      if: matrix.os == 'windows-latest'
+      run: python lab2/scripts/check_model.py
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ matrix.artifact_name }}
+        path: ${{ matrix.artifact_path }}
+
   release:
     name: Create Release
-    needs: build-and-test
+    needs: [build-and-test, build-and-test-lab2]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
