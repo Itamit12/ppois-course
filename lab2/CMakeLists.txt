@@ -10,5 +10,6 @@ add_library(lab2_lib
     src/People.cpp
     src/Fleet.cpp
     src/Operations.cpp
+    src/Commerce.cpp
 )
 target_include_directories(lab2_lib PUBLIC include)
