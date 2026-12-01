@@ -74,13 +74,15 @@ ctest --test-dir lab2/build --output-on-failure
 .\lab2\build\lab2_cli.exe
 ```
 
-### Windows (генератор Visual Studio)
+### Windows (NMake, без Ninja)
+
+В Developer Command Prompt генератором по умолчанию является NMake Makefiles, поэтому `-G` можно не указывать:
 
 ```powershell
-cmake -S lab2 -B lab2/build-vs
-cmake --build lab2/build-vs --config Debug --parallel
-ctest --test-dir lab2/build-vs -C Debug --output-on-failure
-.\lab2\build-vs\Debug\lab2_cli.exe
+cmake -S lab2 -B lab2/build-nmake
+cmake --build lab2/build-nmake --parallel
+ctest --test-dir lab2/build-nmake --output-on-failure
+.\lab2\build-nmake\lab2_cli.exe
 ```
 
 ### Linux / macOS
