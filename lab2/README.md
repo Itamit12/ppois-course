@@ -61,21 +61,26 @@ lab2/
 
 ## Сборка, запуск и тесты
 
-### Windows (Visual Studio / Ninja)
+Требования: компилятор с поддержкой C++17 и CMake 3.15+. GoogleTest скачивается автоматически через `FetchContent` при первой конфигурации, поэтому нужен доступ в интернет. Если сети нет, тесты можно отключить флагом `-DLAB2_BUILD_TESTS=OFF`.
+
+### Windows (Ninja, рекомендуется)
+
+Все команды выполняйте в **Developer Command Prompt for VS 2022** (или в PowerShell после запуска `vcvars64.bat`), иначе CMake не найдёт `cl.exe`.
 
 ```powershell
 cmake -S lab2 -B lab2/build -G Ninja -DCMAKE_BUILD_TYPE=Debug
-cmake --build lab2/build --parallel
+cmake --build lab2/build
 ctest --test-dir lab2/build --output-on-failure
 .\lab2\build\lab2_cli.exe
 ```
 
-Для Ninja требуется окружение MSVC (`vcvars64.bat`). Можно использовать генератор Visual Studio:
+### Windows (генератор Visual Studio)
 
 ```powershell
-cmake -S lab2 -B lab2/build
-cmake --build lab2/build --config Debug --parallel
-ctest --test-dir lab2/build -C Debug --output-on-failure
+cmake -S lab2 -B lab2/build-vs
+cmake --build lab2/build-vs --config Debug --parallel
+ctest --test-dir lab2/build-vs -C Debug --output-on-failure
+.\lab2\build-vs\Debug\lab2_cli.exe
 ```
 
 ### Linux / macOS
