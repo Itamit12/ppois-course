@@ -15,16 +15,41 @@ namespace airline {
 
 namespace {
 
+constexpr int kMaxHour = 23;
+constexpr int kMaxMinute = 59;
+constexpr int kMinutesPerHour = 60;
+constexpr int kMinutesPerDay = 24 * kMinutesPerHour;
+constexpr double kPercentScale = 100.0;
+constexpr double kDefaultCruiseAltitude = 10000.0;
+constexpr double kFuelLitersPerKm = 4.2;
+constexpr double kWideBodyRunwayLength = 2500.0;
+constexpr double kNarrowBodyRunwayLength = 1500.0;
+constexpr double kMinRunwayWidth = 30.0;
+constexpr int kPassengersPerGate = 180;
+constexpr double kMaxLandingWindSpeed = 40.0;
+constexpr double kMinLandingVisibility = 500.0;
+constexpr double kMaxTakeoffWindSpeed = 35.0;
+constexpr double kMinTakeoffVisibility = 300.0;
+constexpr double kSevereWindSpeed = 30.0;
+constexpr double kLowVisibility = 1000.0;
+constexpr int kMaxSeverityLevel = 3;
+constexpr double kPi = 3.14159265358979323846;
+constexpr double kDegreesPerHalfTurn = 180.0;
+constexpr double kFullTurnDegrees = 360.0;
+constexpr int kNavigationUpdateDays = 28;
+constexpr double kDefaultVisibility = 10000.0;
+constexpr double kDefaultTemperature = 20.0;
+
 int parseTimeToMinutes(const std::string& value) {
     if (value.size() != 5 || value[2] != ':') {
         return -1;
     }
     const int hours = std::stoi(value.substr(0, 2));
     const int minutes = std::stoi(value.substr(3, 2));
-    if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+    if (hours < 0 || hours > kMaxHour || minutes < 0 || minutes > kMaxMinute) {
         return -1;
     }
-    return hours * 60 + minutes;
+    return hours * kMinutesPerHour + minutes;
 }
 
 } // namespace
@@ -123,7 +148,7 @@ int Flight::durationMinutes() const {
     }
     int duration = arrival - departure;
     if (duration < 0) {
-        duration += 24 * 60;
+        duration += kMinutesPerDay;
     }
     return duration;
 }
@@ -169,7 +194,7 @@ double Flight::loadFactor() const {
         return 0.0;
     }
     return static_cast<double>(bookedSeats_) /
-           aircraft_->getType().getSeatCapacity() * 100.0;
+           aircraft_->getType().getSeatCapacity() * kPercentScale;
 }
 
 bool Flight::isDelayed() const {
@@ -180,7 +205,7 @@ double Flight::priceWithTax(double taxRate) const {
     if (taxRate < 0.0) {
         throw AirlineException("Tax rate cannot be negative");
     }
-    return basePrice_ * (1.0 + taxRate / 100.0);
+    return basePrice_ * (1.0 + taxRate / kPercentScale);
 }
 
 void Flight::setStatus(const std::string& status) {
@@ -269,7 +294,7 @@ std::vector<Flight*> FlightSchedule::flightsOn(const Date& date) const {
 // ---------------------------------------------------------------------
 
 FlightPlan::FlightPlan()
-    : flight_(nullptr), route_(nullptr), cruiseAltitude_(10000.0),
+    : flight_(nullptr), route_(nullptr), cruiseAltitude_(kDefaultCruiseAltitude),
       fuelRequired_(0.0), approved_(false) {}
 
 FlightPlan::FlightPlan(Flight* flight, FlightRoute* route, double cruiseAltitude)
@@ -281,7 +306,7 @@ double FlightPlan::calculateFuel() {
         throw InvalidRouteException("Flight plan has no route");
     }
     const double distance = route_->calculateDistance();
-    fuelRequired_ = distance * 4.2; // average liters per kilometer
+    fuelRequired_ = distance * kFuelLitersPerKm; // average liters per kilometer
     return fuelRequired_;
 }
 
@@ -313,8 +338,8 @@ Runway::Runway(std::string code, double length, double width, std::string surfac
       surface_(std::move(surface)), available_(true) {}
 
 bool Runway::canLand(const Aircraft& aircraft) const {
-    const double requiredLength = aircraft.getType().isWideBody() ? 2500.0 : 1500.0;
-    return length_ >= requiredLength && width_ >= 30.0;
+    const double requiredLength = aircraft.getType().isWideBody() ? kWideBodyRunwayLength : kNarrowBodyRunwayLength;
+    return length_ >= requiredLength && width_ >= kMinRunwayWidth;
 }
 
 bool Runway::occupy() {
@@ -392,7 +417,7 @@ Gate* Terminal::findFreeGate() const {
 }
 
 int Terminal::totalCapacity() const {
-    return capacity_ * 180; // average number of passengers served per gate
+    return capacity_ * kPassengersPerGate; // average number of passengers served per gate
 }
 
 bool Terminal::isFull() const {
@@ -404,8 +429,8 @@ bool Terminal::isFull() const {
 // ---------------------------------------------------------------------
 
 WeatherReport::WeatherReport()
-    : condition_("Clear"), windSpeed_(0.0), visibility_(10000.0),
-      temperature_(20.0) {}
+    : condition_("Clear"), windSpeed_(0.0), visibility_(kDefaultVisibility),
+      temperature_(kDefaultTemperature) {}
 
 WeatherReport::WeatherReport(std::string condition, double windSpeed,
                              double visibility, double temperature, Date timestamp)
@@ -413,25 +438,25 @@ WeatherReport::WeatherReport(std::string condition, double windSpeed,
       temperature_(temperature), timestamp_(timestamp) {}
 
 bool WeatherReport::isSafeForLanding() const {
-    return windSpeed_ < 40.0 && visibility_ >= 500.0 && condition_ != "Storm";
+    return windSpeed_ < kMaxLandingWindSpeed && visibility_ >= kMinLandingVisibility && condition_ != "Storm";
 }
 
 bool WeatherReport::isSafeForTakeoff() const {
-    return windSpeed_ < 35.0 && visibility_ >= 300.0 && condition_ != "Storm";
+    return windSpeed_ < kMaxTakeoffWindSpeed && visibility_ >= kMinTakeoffVisibility && condition_ != "Storm";
 }
 
 int WeatherReport::severity() const {
     int level = 0;
-    if (windSpeed_ > 30.0) {
+    if (windSpeed_ > kSevereWindSpeed) {
         ++level;
     }
-    if (visibility_ < 1000.0) {
+    if (visibility_ < kLowVisibility) {
         ++level;
     }
     if (condition_ == "Storm") {
         ++level;
     }
-    return std::min(level, 3);
+    return std::min(level, kMaxSeverityLevel);
 }
 
 std::string WeatherReport::describe() const {
@@ -460,22 +485,22 @@ void NavigationSystem::addWaypoint(int count) {
 
 double NavigationSystem::calculateBearing(double lat1, double lon1,
                                           double lat2, double lon2) const {
-    const double pi = 3.14159265358979323846;
-    const double phi1 = lat1 * pi / 180.0;
-    const double phi2 = lat2 * pi / 180.0;
-    const double dLambda = (lon2 - lon1) * pi / 180.0;
+    const double pi = kPi;
+    const double phi1 = lat1 * pi / kDegreesPerHalfTurn;
+    const double phi2 = lat2 * pi / kDegreesPerHalfTurn;
+    const double dLambda = (lon2 - lon1) * pi / kDegreesPerHalfTurn;
     const double y = std::sin(dLambda) * std::cos(phi2);
     const double x = std::cos(phi1) * std::sin(phi2) -
                      std::sin(phi1) * std::cos(phi2) * std::cos(dLambda);
-    double bearing = std::atan2(y, x) * 180.0 / pi;
+    double bearing = std::atan2(y, x) * kDegreesPerHalfTurn / pi;
     if (bearing < 0.0) {
-        bearing += 360.0;
+        bearing += kFullTurnDegrees;
     }
     return bearing;
 }
 
 bool NavigationSystem::isOutdated(const Date& today) const {
-    return lastUpdate_.daysBetween(today) > 28;
+    return lastUpdate_.daysBetween(today) > kNavigationUpdateDays;
 }
 
 } // namespace airline

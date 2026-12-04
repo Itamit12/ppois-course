@@ -15,16 +15,54 @@ namespace airline {
 
 namespace {
 
+constexpr int kMaxHour = 23;
+constexpr int kMaxMinute = 59;
+constexpr int kMinutesPerHour = 60;
+constexpr double kPercentScale = 100.0;
+constexpr double kFirstClassMultiplier = 2.5;
+constexpr double kBusinessClassMultiplier = 1.8;
+constexpr double kComfortClassMultiplier = 1.3;
+constexpr double kExtraLegroomSurcharge = 0.1;
+constexpr double kDefaultRefundFeePercent = 10.0;
+constexpr double kClassUpgradeMultiplier = 1.3;
+constexpr int kBoardingWindowMinutes = 30;
+constexpr double kDefaultBaggageAllowance = 23.0;
+constexpr double kSeasonalFareShare = 0.1;
+constexpr long long kMinorUnitsPerUnit = 100;
+constexpr double kMilesPerCurrencyUnit = 100.0;
+constexpr int kPlatinumMiles = 100000;
+constexpr int kGoldMiles = 50000;
+constexpr int kSilverMiles = 20000;
+constexpr double kPlatinumDiscount = 15.0;
+constexpr double kGoldDiscount = 10.0;
+constexpr double kSilverDiscount = 5.0;
+constexpr double kFuelPriceUnit = 100.0;
+constexpr double kFarePriceShare = 0.1;
+constexpr int kMinMonth = 1;
+constexpr int kMaxMonth = 12;
+constexpr int kSummerStartMonth = 6;
+constexpr int kSummerEndMonth = 8;
+constexpr int kDecemberMonth = 12;
+constexpr int kJanuaryMonth = 1;
+constexpr double kPeakSummerMultiplier = 1.3;
+constexpr double kDecemberMultiplier = 1.2;
+constexpr double kJanuaryMultiplier = 0.9;
+constexpr double kNeutralMultiplier = 1.0;
+constexpr double kDefaultDemandFactor = 1.0;
+constexpr double kDefaultFuelPrice = 0.8;
+constexpr double kDefaultTaxes = 500.0;
+constexpr double kDefaultMilesPerDollar = 10.0;
+
 int parseClock(const std::string& value) {
     if (value.size() != 5 || value[2] != ':') {
         return -1;
     }
     const int hours = std::stoi(value.substr(0, 2));
     const int minutes = std::stoi(value.substr(3, 2));
-    if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+    if (hours < 0 || hours > kMaxHour || minutes < 0 || minutes > kMaxMinute) {
         return -1;
     }
-    return hours * 60 + minutes;
+    return hours * kMinutesPerHour + minutes;
 }
 
 std::string lowerCopy(std::string value) {
@@ -69,14 +107,14 @@ double Seat::priceMultiplier() const {
     const std::string cabin = lowerCopy(travelClass_);
     double multiplier = 1.0;
     if (cabin == "first") {
-        multiplier = 2.5;
+        multiplier = kFirstClassMultiplier;
     } else if (cabin == "business") {
-        multiplier = 1.8;
+        multiplier = kBusinessClassMultiplier;
     } else if (cabin == "comfort" || cabin == "premium economy") {
-        multiplier = 1.3;
+        multiplier = kComfortClassMultiplier;
     }
     if (extraLegroom_) {
-        multiplier += 0.1;
+        multiplier += kExtraLegroomSurcharge;
     }
     return multiplier;
 }
@@ -118,7 +156,7 @@ Money Ticket::refund() {
         throw BookingException("Ticket is not refundable");
     }
     status_ = "Refunded";
-    return calculateRefund(10.0);
+    return calculateRefund(kDefaultRefundFeePercent);
 }
 
 bool Ticket::changeSeat(Seat* newSeat) {
@@ -137,10 +175,10 @@ bool Ticket::changeSeat(Seat* newSeat) {
 }
 
 Money Ticket::calculateRefund(double feePercent) const {
-    if (feePercent < 0.0 || feePercent > 100.0) {
+    if (feePercent < 0.0 || feePercent > kPercentScale) {
         throw BookingException("Refund fee must be in range 0..100");
     }
-    const double amount = price_.getAmount() * (1.0 - feePercent / 100.0);
+    const double amount = price_.getAmount() * (1.0 - feePercent / kPercentScale);
     return Money(std::max(0.0, amount), price_.getCurrency());
 }
 
@@ -156,7 +194,7 @@ void Ticket::upgradeClass() {
     } else {
         travelClass_ = "First";
     }
-    price_ = price_.convertTo(1.3, price_.getCurrency());
+    price_ = price_.convertTo(kClassUpgradeMultiplier, price_.getCurrency());
 }
 
 // ---------------------------------------------------------------------
@@ -253,7 +291,7 @@ bool BoardingPass::isBoardingNow(const std::string& currentTime) const {
         return false;
     }
     const int difference = current - boarding;
-    return difference >= 0 && difference <= 30;
+    return difference >= 0 && difference <= kBoardingWindowMinutes;
 }
 
 // ---------------------------------------------------------------------
@@ -261,7 +299,7 @@ bool BoardingPass::isBoardingNow(const std::string& currentTime) const {
 // ---------------------------------------------------------------------
 
 Fare::Fare()
-    : name_("Standard"), baggageAllowance_(23.0), refundable_(true) {}
+    : name_("Standard"), baggageAllowance_(kDefaultBaggageAllowance), refundable_(true) {}
 
 Fare::Fare(std::string name, Money basePrice, double baggageAllowance,
            bool refundable, Money changeFee)
@@ -270,7 +308,7 @@ Fare::Fare(std::string name, Money basePrice, double baggageAllowance,
       changeFee_(std::move(changeFee)) {}
 
 Money Fare::calculateFor(const Flight& flight) const {
-    const double seasonalPart = flight.getBasePrice() * 0.1;
+    const double seasonalPart = flight.getBasePrice() * kSeasonalFareShare;
     return basePrice_.add(Money(seasonalPart, basePrice_.getCurrency()));
 }
 
@@ -309,7 +347,7 @@ bool Payment::process() {
         throw PaymentException("Payment is already completed");
     }
     status_ = "Completed";
-    transactionId_ = "TX-" + std::to_string(static_cast<long long>(amount_.getAmount() * 100));
+    transactionId_ = "TX-" + std::to_string(static_cast<long long>(amount_.getAmount() * kMinorUnitsPerUnit));
     return true;
 }
 
@@ -354,7 +392,7 @@ Money Invoice::subtotal() const {
 }
 
 Money Invoice::total() const {
-    return subtotal().convertTo(1.0 + taxRate_ / 100.0, subtotal().getCurrency());
+    return subtotal().convertTo(1.0 + taxRate_ / kPercentScale, subtotal().getCurrency());
 }
 
 bool Invoice::isPaid() const {
@@ -365,7 +403,7 @@ bool Invoice::isPaid() const {
 // RefundPolicy
 // ---------------------------------------------------------------------
 
-RefundPolicy::RefundPolicy() : refundable_(true), feePercent_(10.0), daysBefore_(1) {}
+RefundPolicy::RefundPolicy() : refundable_(true), feePercent_(kDefaultRefundFeePercent), daysBefore_(1) {}
 
 RefundPolicy::RefundPolicy(bool refundable, double feePercent, int daysBefore)
     : refundable_(refundable), feePercent_(feePercent), daysBefore_(daysBefore) {}
@@ -374,7 +412,7 @@ Money RefundPolicy::calculateRefund(const Money& amount) const {
     if (!refundable_) {
         return Money(0.0, amount.getCurrency());
     }
-    const double result = amount.getAmount() * (1.0 - feePercent_ / 100.0);
+    const double result = amount.getAmount() * (1.0 - feePercent_ / kPercentScale);
     return Money(std::max(0.0, result), amount.getCurrency());
 }
 
@@ -394,38 +432,40 @@ std::string RefundPolicy::describe() const {
 // PricingEngine
 // ---------------------------------------------------------------------
 
-PricingEngine::PricingEngine() : demandFactor_(1.0), fuelPrice_(0.8), taxes_(500.0) {}
+PricingEngine::PricingEngine()
+    : demandFactor_(kDefaultDemandFactor), fuelPrice_(kDefaultFuelPrice),
+      taxes_(kDefaultTaxes) {}
 
 PricingEngine::PricingEngine(double demandFactor, double fuelPrice, double taxes)
     : demandFactor_(demandFactor), fuelPrice_(fuelPrice), taxes_(taxes) {}
 
 Money PricingEngine::calculateTicketPrice(const Flight& flight, const Fare& fare) const {
-    const double price = flight.getBasePrice() * demandFactor_ + fuelPrice_ * 100.0 +
-                         taxes_ + fare.getBasePrice().getAmount() * 0.1;
+    const double price = flight.getBasePrice() * demandFactor_ + fuelPrice_ * kFuelPriceUnit +
+                         taxes_ + fare.getBasePrice().getAmount() * kFarePriceShare;
     return Money(price, fare.getBasePrice().getCurrency());
 }
 
 Money PricingEngine::applyDiscount(const Money& price, double percent) const {
-    if (percent < 0.0 || percent > 100.0) {
+    if (percent < 0.0 || percent > kPercentScale) {
         throw PaymentException("Discount must be in range 0..100");
     }
-    return Money(price.getAmount() * (1.0 - percent / 100.0), price.getCurrency());
+    return Money(price.getAmount() * (1.0 - percent / kPercentScale), price.getCurrency());
 }
 
 double PricingEngine::seasonalMultiplier(int month) const {
-    if (month < 1 || month > 12) {
+    if (month < kMinMonth || month > kMaxMonth) {
         throw AirlineException("Month must be in range 1..12");
     }
-    if (month >= 6 && month <= 8) {
-        return 1.3;
+    if (month >= kSummerStartMonth && month <= kSummerEndMonth) {
+        return kPeakSummerMultiplier;
     }
-    if (month == 12) {
-        return 1.2;
+    if (month == kDecemberMonth) {
+        return kDecemberMultiplier;
     }
-    if (month == 1) {
-        return 0.9;
+    if (month == kJanuaryMonth) {
+        return kJanuaryMultiplier;
     }
-    return 1.0;
+    return kNeutralMultiplier;
 }
 
 // ---------------------------------------------------------------------
@@ -434,7 +474,7 @@ double PricingEngine::seasonalMultiplier(int month) const {
 
 LoyaltyProgram::LoyaltyProgram()
     : name_("SkyMiles"), tiers_{"Basic", "Silver", "Gold", "Platinum"},
-      milesPerDollar_(10.0) {}
+      milesPerDollar_(kDefaultMilesPerDollar) {}
 
 LoyaltyProgram::LoyaltyProgram(std::string name, std::vector<std::string> tiers,
                                double milesPerDollar)
@@ -452,17 +492,17 @@ Money LoyaltyProgram::redeemMiles(int miles) const {
     if (miles < 0) {
         throw InsufficientFundsException("Miles cannot be negative");
     }
-    return Money(miles / 100.0, "RUB");
+    return Money(miles / kMilesPerCurrencyUnit, "RUB");
 }
 
 std::string LoyaltyProgram::tierFor(int miles) const {
-    if (miles >= 100000) {
+    if (miles >= kPlatinumMiles) {
         return "Platinum";
     }
-    if (miles >= 50000) {
+    if (miles >= kGoldMiles) {
         return "Gold";
     }
-    if (miles >= 20000) {
+    if (miles >= kSilverMiles) {
         return "Silver";
     }
     return "Basic";
@@ -471,13 +511,13 @@ std::string LoyaltyProgram::tierFor(int miles) const {
 double LoyaltyProgram::calculateDiscount(int miles) const {
     const std::string tier = tierFor(miles);
     if (tier == "Platinum") {
-        return 15.0;
+        return kPlatinumDiscount;
     }
     if (tier == "Gold") {
-        return 10.0;
+        return kGoldDiscount;
     }
     if (tier == "Silver") {
-        return 5.0;
+        return kSilverDiscount;
     }
     return 0.0;
 }
@@ -511,11 +551,11 @@ bool LoyaltyAccount::redeemMiles(int miles) {
 }
 
 void LoyaltyAccount::upgradeTier() {
-    if (miles_ >= 100000) {
+    if (miles_ >= kPlatinumMiles) {
         tier_ = "Platinum";
-    } else if (miles_ >= 50000) {
+    } else if (miles_ >= kGoldMiles) {
         tier_ = "Gold";
-    } else if (miles_ >= 20000) {
+    } else if (miles_ >= kSilverMiles) {
         tier_ = "Silver";
     } else {
         tier_ = "Basic";

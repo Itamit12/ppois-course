@@ -15,6 +15,19 @@ namespace airline {
 
 namespace {
 
+constexpr int kMinSupportedYear = 1900;
+constexpr int kMaxSupportedYear = 2200;
+constexpr int kMinMonth = 1;
+constexpr int kMaxMonth = 12;
+constexpr double kLatitudeLimit = 90.0;
+constexpr double kLongitudeLimit = 180.0;
+constexpr int kAdulthoodAge = 18;
+constexpr int kSunday = 0;
+constexpr int kSaturday = 6;
+constexpr double kPi = 3.14159265358979323846;
+constexpr double kEarthRadiusKm = 6371.0;
+constexpr double kDegreesPerHalfTurn = 180.0;
+
 bool isLeapYear(int year) {
     return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
 }
@@ -24,7 +37,7 @@ int daysInMonth(int month, int year) {
     if (month == 2 && isLeapYear(year)) {
         return 29;
     }
-    if (month < 1 || month > 12) {
+    if (month < kMinMonth || month > kMaxMonth) {
         return 0;
     }
     return days[month - 1];
@@ -66,7 +79,8 @@ Date::Date() : day_(1), month_(1), year_(2026) {}
 Date::Date(int day, int month, int year) : day_(day), month_(month), year_(year) {}
 
 bool Date::isValid() const {
-    if (year_ < 1900 || year_ > 2200 || month_ < 1 || month_ > 12) {
+    if (year_ < kMinSupportedYear || year_ > kMaxSupportedYear ||
+        month_ < kMinMonth || month_ > kMaxMonth) {
         return false;
     }
     return day_ >= 1 && day_ <= daysInMonth(month_, year_);
@@ -105,7 +119,7 @@ bool Date::isSameDay(const Date& other) const {
 bool Date::isWeekend() const {
     const long long serial = daysFromCivil(year_, month_, day_);
     const int weekday = static_cast<int>(((serial + 4) % 7 + 7) % 7); // 0 = Sunday
-    return weekday == 0 || weekday == 6;
+    return weekday == kSunday || weekday == kSaturday;
 }
 
 // ---------------------------------------------------------------------
@@ -127,12 +141,12 @@ std::string Address::format() const {
 }
 
 double Address::distanceTo(const Address& other) const {
-    const double pi = 3.14159265358979323846;
-    const double earthRadiusKm = 6371.0;
-    const double lat1 = latitude_ * pi / 180.0;
-    const double lat2 = other.latitude_ * pi / 180.0;
-    const double dLat = (other.latitude_ - latitude_) * pi / 180.0;
-    const double dLon = (other.longitude_ - longitude_) * pi / 180.0;
+    const double pi = kPi;
+    const double earthRadiusKm = kEarthRadiusKm;
+    const double lat1 = latitude_ * pi / kDegreesPerHalfTurn;
+    const double lat2 = other.latitude_ * pi / kDegreesPerHalfTurn;
+    const double dLat = (other.latitude_ - latitude_) * pi / kDegreesPerHalfTurn;
+    const double dLon = (other.longitude_ - longitude_) * pi / kDegreesPerHalfTurn;
     const double a = std::sin(dLat / 2) * std::sin(dLat / 2) +
                      std::cos(lat1) * std::cos(lat2) *
                      std::sin(dLon / 2) * std::sin(dLon / 2);
@@ -141,8 +155,8 @@ double Address::distanceTo(const Address& other) const {
 
 bool Address::isValid() const {
     return !city_.empty() && !country_.empty() &&
-           latitude_ >= -90.0 && latitude_ <= 90.0 &&
-           longitude_ >= -180.0 && longitude_ <= 180.0;
+           latitude_ >= -kLatitudeLimit && latitude_ <= kLatitudeLimit &&
+           longitude_ >= -kLongitudeLimit && longitude_ <= kLongitudeLimit;
 }
 
 bool Address::isSameCountry(const Address& other) const {
@@ -300,7 +314,7 @@ int Person::age(const Date& today) const {
 }
 
 bool Person::isAdult(const Date& today) const {
-    return age(today) >= 18;
+    return age(today) >= kAdulthoodAge;
 }
 
 void Person::updateContact(const ContactInfo& contact) {

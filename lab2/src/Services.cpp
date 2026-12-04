@@ -9,6 +9,14 @@
 
 namespace airline {
 
+namespace {
+constexpr double kCargoVolumeRate = 10.0;
+constexpr double kDangerousCargoSurcharge = 1.5;
+constexpr double kPercentScale = 100.0;
+constexpr int kPositiveRatingThreshold = 4;
+constexpr int kMaxRating = 5;
+} // namespace
+
 // ---------------------------------------------------------------------
 // Baggage
 // ---------------------------------------------------------------------
@@ -67,9 +75,9 @@ Money Cargo::calculateCost(double ratePerKg) const {
     if (!validate()) {
         throw InvalidCargoException("Cargo data is invalid");
     }
-    double price = weight_ * ratePerKg + volume_ * 10.0;
+    double price = weight_ * ratePerKg + volume_ * kCargoVolumeRate;
     if (dangerous_) {
-        price *= 1.5;
+        price *= kDangerousCargoSurcharge;
     }
     return Money(price, "RUB");
 }
@@ -113,7 +121,7 @@ Money Meal::priceWithTax(double taxRate) const {
     if (taxRate < 0.0) {
         throw AirlineException("Tax rate cannot be negative");
     }
-    return price_.convertTo(1.0 + taxRate / 100.0, price_.getCurrency());
+    return price_.convertTo(1.0 + taxRate / kPercentScale, price_.getCurrency());
 }
 
 // ---------------------------------------------------------------------
@@ -203,11 +211,11 @@ CustomerFeedback::CustomerFeedback(Passenger* passenger, int rating, std::string
     : passenger_(passenger), rating_(rating), comment_(std::move(comment)) {}
 
 bool CustomerFeedback::isPositive() const {
-    return rating_ >= 4;
+    return rating_ >= kPositiveRatingThreshold;
 }
 
 bool CustomerFeedback::escalate() {
-    if (rating_ > 3) {
+    if (rating_ >= kPositiveRatingThreshold) {
         return false;
     }
     comment_ = "[ESCALATED] " + comment_;
@@ -216,7 +224,7 @@ bool CustomerFeedback::escalate() {
 
 std::string CustomerFeedback::summary() const {
     std::ostringstream out;
-    out << "Rating " << rating_ << "/5: " << comment_;
+    out << "Rating " << rating_ << "/" << kMaxRating << ": " << comment_;
     return out.str();
 }
 

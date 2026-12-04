@@ -9,6 +9,15 @@
 #include <sstream>
 
 namespace airline {
+namespace {
+constexpr double kPrimaryHubShare = 0.5;
+constexpr double kPercentScale = 100.0;
+constexpr int kMaintenanceOverdueDays = 30;
+constexpr int kMaxIncidentSeverity = 5;
+constexpr int kCriticalIncidentSeverity = 4;
+constexpr std::size_t kMinEmergencySteps = 3;
+constexpr double kMaxShare = 1.0;
+} // namespace
 
 // ---------------------------------------------------------------------
 // Department
@@ -59,17 +68,17 @@ void Hub::increaseShare(double delta) {
     if (delta < 0.0) {
         throw AirlineException("Hub share delta cannot be negative");
     }
-    share_ = std::min(1.0, share_ + delta);
+    share_ = std::min(kMaxShare, share_ + delta);
 }
 
 bool Hub::isPrimary() const {
-    return share_ >= 0.5;
+    return share_ >= kPrimaryHubShare;
 }
 
 std::string Hub::describe() const {
     std::ostringstream out;
     out << (airport_ != nullptr ? airport_->getCode() : "N/A") << ": "
-        << static_cast<int>(share_ * 100) << "% of traffic, "
+        << static_cast<int>(share_ * kPercentScale) << "% of traffic, "
         << dailyFlights_ << " daily flights";
     return out.str();
 }
@@ -98,7 +107,7 @@ Money MaintenanceRecord::calculateCost() const {
 }
 
 bool MaintenanceRecord::isOverdue(const Date& today) const {
-    return !completed_ && date_.daysBetween(today) > 30;
+    return !completed_ && date_.daysBetween(today) > kMaintenanceOverdueDays;
 }
 
 std::string MaintenanceRecord::describe() const {
@@ -198,7 +207,7 @@ void IncidentReport::escalate() {
     if (resolved_) {
         throw AirlineException("Cannot escalate a resolved incident");
     }
-    severity_ = std::min(5, severity_ + 1);
+    severity_ = std::min(kMaxIncidentSeverity, severity_ + 1);
 }
 
 void IncidentReport::resolve() {
@@ -206,7 +215,7 @@ void IncidentReport::resolve() {
 }
 
 bool IncidentReport::isCritical() const {
-    return severity_ >= 4;
+    return severity_ >= kCriticalIncidentSeverity;
 }
 
 // ---------------------------------------------------------------------
@@ -240,7 +249,7 @@ std::string EmergencyProcedure::execute() const {
 }
 
 bool EmergencyProcedure::isComplete() const {
-    return steps_.size() >= 3;
+    return steps_.size() >= kMinEmergencySteps;
 }
 
 // ---------------------------------------------------------------------
@@ -259,7 +268,7 @@ double RevenueReport::margin() const {
     if (revenue_.getAmount() <= 0.0) {
         return 0.0;
     }
-    return profit().getAmount() / revenue_.getAmount() * 100.0;
+    return profit().getAmount() / revenue_.getAmount() * kPercentScale;
 }
 
 void RevenueReport::addRevenue(const Money& amount) {

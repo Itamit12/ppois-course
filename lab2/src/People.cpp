@@ -12,6 +12,14 @@ namespace airline {
 
 namespace {
 
+constexpr double kPercentScale = 100.0;
+constexpr int kMinCabinNumber = 1;
+constexpr int kMaxCabinNumber = 4;
+constexpr double kDefaultBaggageAllowance = 23.0;
+constexpr int kUpgradeMilesCost = 5000;
+constexpr int kDefaultCrewSize = 2;
+constexpr int kMinimumCrewSize = 1;
+
 std::string toLowerCopy(std::string value) {
     std::transform(value.begin(), value.end(), value.begin(),
                    [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
@@ -46,7 +54,7 @@ void Employee::promote(double raise) {
 }
 
 double Employee::calculateBonus(double percent) const {
-    return salary_ * percent / 100.0;
+    return salary_ * percent / kPercentScale;
 }
 
 void Employee::terminate() {
@@ -140,7 +148,7 @@ bool FlightAttendant::canSpeak(const std::string& language) const {
 }
 
 bool FlightAttendant::assignToCabin(int cabinNumber) {
-    if (cabinNumber < 1 || cabinNumber > 4) {
+    if (cabinNumber < kMinCabinNumber || cabinNumber > kMaxCabinNumber) {
         throw InvalidFlightException("Cabin number must be in range 1..4");
     }
     certifications_.push_back("Cabin-" + std::to_string(cabinNumber));
@@ -219,7 +227,7 @@ bool Dispatcher::isOnShift(const std::string& shift) const {
 // Passenger
 // ---------------------------------------------------------------------
 
-Passenger::Passenger() : loyaltyAccount_(nullptr), baggageAllowance_(23.0) {}
+Passenger::Passenger() : loyaltyAccount_(nullptr), baggageAllowance_(kDefaultBaggageAllowance) {}
 
 Passenger::Passenger(const Person& person, double baggageAllowance)
     : Person(person), loyaltyAccount_(nullptr), baggageAllowance_(baggageAllowance) {}
@@ -242,7 +250,7 @@ bool Passenger::upgradeClass(Ticket& ticket) {
     if (loyaltyAccount_ == nullptr) {
         throw BookingException("Passenger has no loyalty account");
     }
-    if (!loyaltyAccount_->redeemMiles(5000)) {
+    if (!loyaltyAccount_->redeemMiles(kUpgradeMilesCost)) {
         throw InsufficientFundsException("Not enough miles for an upgrade");
     }
     ticket.upgradeClass();
@@ -265,9 +273,9 @@ void Passenger::linkLoyaltyAccount(LoyaltyAccount* account) {
 // Crew
 // ---------------------------------------------------------------------
 
-Crew::Crew() : captain_(nullptr), minSize_(2) {}
+Crew::Crew() : captain_(nullptr), minSize_(kDefaultCrewSize) {}
 
-Crew::Crew(int minSize) : captain_(nullptr), minSize_(std::max(1, minSize)) {}
+Crew::Crew(int minSize) : captain_(nullptr), minSize_(std::max(kMinimumCrewSize, minSize)) {}
 
 void Crew::addMember(Employee* member) {
     if (member == nullptr) {

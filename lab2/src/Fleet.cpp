@@ -9,6 +9,12 @@
 #include <cctype>
 
 namespace airline {
+namespace {
+constexpr int kWideBodySeatThreshold = 250;
+constexpr double kLowFuelFraction = 0.2;
+constexpr double kPercentScale = 100.0;
+constexpr int kEngineOverhaulHours = 20000;
+} // namespace
 
 // ---------------------------------------------------------------------
 // AircraftType
@@ -31,7 +37,7 @@ double AircraftType::estimateFuel(double distance) const {
 }
 
 bool AircraftType::isWideBody() const {
-    return seatCapacity_ > 250;
+    return seatCapacity_ > kWideBodySeatThreshold;
 }
 
 bool AircraftType::validate() const {
@@ -65,11 +71,11 @@ double FuelTank::consume(double liters) {
 }
 
 bool FuelTank::isLow() const {
-    return capacity_ > 0.0 && level_ < capacity_ * 0.2;
+    return capacity_ > 0.0 && level_ < capacity_ * kLowFuelFraction;
 }
 
 double FuelTank::percentage() const {
-    return capacity_ > 0.0 ? level_ / capacity_ * 100.0 : 0.0;
+    return capacity_ > 0.0 ? level_ / capacity_ * kPercentScale : 0.0;
 }
 
 // ---------------------------------------------------------------------
@@ -94,7 +100,7 @@ void Engine::shutdown() {
 }
 
 bool Engine::needsOverhaul() const {
-    return hours_ >= 20000;
+    return hours_ >= kEngineOverhaulHours;
 }
 
 void Engine::addHours(int hours) {
@@ -323,7 +329,7 @@ double Hangar::occupancy() const {
     if (capacity_ <= 0) {
         return 0.0;
     }
-    return static_cast<double>(aircraft_.size()) / capacity_ * 100.0;
+    return static_cast<double>(aircraft_.size()) / capacity_ * kPercentScale;
 }
 
 } // namespace airline
