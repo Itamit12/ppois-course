@@ -54,9 +54,16 @@ lab2/
 │   ├── Management.cpp     # департаменты, хабы, ТО, журналы, отчёты, компания
 │   └── demo.cpp           # сквозной демонстрационный сценарий
 ├── tests/
-│   └── test_airline.cpp   # 18 unit-тестов GoogleTest
+│   ├── test_airline.cpp      # 18 сквозных тестов домена
+│   ├── test_common.cpp       # Date, Address, ContactInfo, Passport, Visa, Money, Person
+│   ├── test_people.cpp       # сотрудники, пассажиры, экипажи
+│   ├── test_fleet.cpp        # флот, топливо, двигатели, ангар
+│   ├── test_operations.cpp   # аэропорты, рейсы, расписание, погода, навигация
+│   ├── test_commerce.cpp     # места, билеты, брони, оплата, лояльность
+│   ├── test_services.cpp     # багаж, груз, питание, стойки, отзывы
+│   └── test_management.cpp   # департаменты, ТО, отчёты, компания
 └── scripts/
-    └── check_model.py     # проверка количественных требований
+    └── check_model.py        # проверка количественных требований
 ```
 
 ## Сборка, запуск и тесты
@@ -522,20 +529,35 @@ CrewRoster → CrewAssignment → Crew → Pilot / Employee
 
 ## Тесты
 
-В `tests/test_airline.cpp` 18 тестов GoogleTest:
+181 тест GoogleTest, разбитый по модулям:
 
-- `DateTest` — валидация дат, арифметика, выходные.
-- `MoneyTest` — сложение, вычитание, конвертация, форматирование.
-- `PersonTest`, `ContactTest` — возраст, паспорт, e-mail.
-- `AircraftTest` — вместимость, расход топлива, двигатели, исключение при переполнении.
-- `FlightTest` — длительность, места, задержка, отмена, посадка пассажира.
-- `TicketTest` — регистрация, посадочный талон, смена места, возврат, занятое место.
-- `BookingTest` — сумма по сегментам, подтверждение и отмена.
-- `BaggageTest` — перевес и расчёт доплаты.
-- `WeatherTest` — ограничения по ветру и видимости.
-- `LoyaltyTest` — мили, уровни, скидки.
-- `CrewTest` — полнота экипажа и назначение диспетчером.
-- `PricingTest` — сезонные коэффициенты и скидки.
-- `MaintenanceTest` — просрочка ТО и сертификация механика.
-- `InvoiceTest` — подытог, налог, оплата.
-- `ExceptionTest` — перехват производных исключений через `AirlineException`.
+| Файл | Тестов | Что покрывает |
+| --- | --- | --- |
+| `test_airline.cpp` | 18 | сквозные сценарии: рейс, билет, бронь, багаж, экипаж, ТО |
+| `test_common.cpp` | 29 | Date, Address, ContactInfo, Passport, Visa, Money, Person |
+| `test_people.cpp` | 22 | Employee, Pilot, FlightAttendant, Mechanic, Dispatcher, Passenger, Crew, CrewAssignment |
+| `test_fleet.cpp` | 22 | AircraftType, FuelTank, Engine, Aircraft и подклассы, Hangar |
+| `test_operations.cpp` | 18 | Airport, FlightRoute, Flight, FlightSchedule, FlightPlan, Runway, Gate, Terminal, WeatherReport, NavigationSystem |
+| `test_commerce.cpp` | 31 | Seat, Ticket, Booking, BoardingPass, Fare, Payment, Invoice, RefundPolicy, PricingEngine, LoyaltyProgram, LoyaltyAccount |
+| `test_services.cpp` | 21 | Baggage, Cargo, Meal, CateringOrder, CheckInDesk, CustomerFeedback |
+| `test_management.cpp` | 20 | Department, Hub, MaintenanceRecord, MaintenanceSchedule, FlightLog, IncidentReport, EmergencyProcedure, RevenueReport, CrewRoster, AirlineCompany |
+
+Покрытие строк — 100% (1788 из 1791), CI на Linux требует не менее 90%.
+
+### Замер покрытия
+
+Windows (OpenCppCoverage):
+
+```powershell
+cmake -S lab2 -B lab2/build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCOVERAGE_THRESHOLD=90
+cmake --build lab2/build
+cmake --build lab2/build --target coverage
+```
+
+Linux (lcov):
+
+```bash
+cmake -S lab2 -B lab2/build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON -DCOVERAGE_THRESHOLD=90
+cmake --build lab2/build
+cmake --build lab2/build --target coverage
+```
