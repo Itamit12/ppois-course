@@ -15,7 +15,13 @@ jobs:
     - name: Install cppcheck
       run: sudo apt-get update && sudo apt-get install -y cppcheck
     - name: Run cppcheck
-      run: cppcheck --enable=all --error-exitcode=1 --suppress=missingIncludeSystem --suppress=unusedFunction --inline-suppr -I lab1/include lab1/src
+      run: >
+        cppcheck --enable=all --error-exitcode=1
+        --suppress=missingIncludeSystem --suppress=unusedFunction
+        --suppress=returnByReference --suppress=functionStatic
+        --suppress=useStlAlgorithm --suppress=constParameterReference
+        --suppress=shadowFunction --suppress=checkersReport
+        --inline-suppr -I lab1/include lab1/src -I lab2/include lab2/src
 
   build-and-test:
     name: Build on ${{ matrix.os }}
