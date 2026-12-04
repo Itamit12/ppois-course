@@ -542,7 +542,7 @@ CrewRoster → CrewAssignment → Crew → Pilot / Employee
 | `test_services.cpp` | 21 | Baggage, Cargo, Meal, CateringOrder, CheckInDesk, CustomerFeedback |
 | `test_management.cpp` | 20 | Department, Hub, MaintenanceRecord, MaintenanceSchedule, FlightLog, IncidentReport, EmergencyProcedure, RevenueReport, CrewRoster, AirlineCompany |
 
-Покрытие строк — 100% (1788 из 1791), CI на Linux требует не менее 90%.
+Покрытие строк — 100% (локальный замер OpenCppCoverage), CI на Linux требует не менее 90%.
 
 ### Замер покрытия
 
