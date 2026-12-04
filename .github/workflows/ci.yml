@@ -77,25 +77,37 @@ jobs:
           - os: ubuntu-latest
             artifact_name: lab2_cli_linux
             artifact_path: lab2/build/lab2_cli
+            coverage: "ON"
           - os: windows-latest
             artifact_name: lab2_cli.exe
             artifact_path: lab2/build/Debug/lab2_cli.exe
+            coverage: "OFF"
 
     steps:
     - uses: actions/checkout@v4
 
     - name: Install dependencies (Linux)
       if: matrix.os == 'ubuntu-latest'
-      run: sudo apt-get update && sudo apt-get install -y cmake g++
+      run: sudo apt-get update && sudo apt-get install -y cmake g++ lcov
 
     - name: Configure CMake
-      run: cmake -S lab2 -B lab2/build -DCMAKE_BUILD_TYPE=Debug
+      run: >
+        cmake -S lab2 -B lab2/build -DCMAKE_BUILD_TYPE=Debug
+        -DENABLE_COVERAGE=${{ matrix.coverage }}
 
     - name: Build
       run: cmake --build lab2/build --config Debug --parallel
 
     - name: Run tests
       run: ctest --test-dir lab2/build -C Debug --output-on-failure
+
+    - name: Coverage (Linux only)
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        cd lab2/build
+        lcov --capture --directory . --output-file coverage.info --ignore-errors mismatch,empty,gcov,source,inconsistent
+        lcov --remove coverage.info '/usr/*' '*/tests/*' '*/_deps/*' '*/src/demo.cpp' --output-file coverage.info --ignore-errors unused,source
+        lcov --list coverage.info --fail-under-lines 90
 
     - name: Check model requirements (Linux)
       if: matrix.os == 'ubuntu-latest'
