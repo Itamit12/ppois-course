@@ -47,6 +47,13 @@ if (LAB2_BUILD_TESTS)
     enable_testing()
     add_executable(lab2_tests
         tests/test_airline.cpp
+        tests/test_common.cpp
+        tests/test_people.cpp
+        tests/test_fleet.cpp
+        tests/test_operations.cpp
+        tests/test_commerce.cpp
+        tests/test_services.cpp
+        tests/test_management.cpp
     )
     target_link_libraries(lab2_tests PRIVATE lab2_lib gtest gtest_main)
 
