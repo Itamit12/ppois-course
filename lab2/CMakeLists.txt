@@ -25,9 +25,19 @@ set(LAB2_COMMON_SOURCES
     src/Common/Money.cpp
     src/Common/Person.cpp
 )
+set(LAB2_PEOPLE_SOURCES
+    src/People/Employee.cpp
+    src/People/Pilot.cpp
+    src/People/FlightAttendant.cpp
+    src/People/Mechanic.cpp
+    src/People/Dispatcher.cpp
+    src/People/Passenger.cpp
+    src/People/Crew.cpp
+    src/People/CrewAssignment.cpp
+)
 add_library(lab2_lib
     ${LAB2_COMMON_SOURCES}
-    src/People.cpp
+    ${LAB2_PEOPLE_SOURCES}
     src/Fleet.cpp
     src/Operations.cpp
     src/Commerce.cpp
