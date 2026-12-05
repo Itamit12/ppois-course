@@ -2,7 +2,7 @@
 
 **Домен:** авиакомпания (пассажирские и грузовые перевозки, флот, экипажи, продажи билетов, обслуживание и управление).
 
-Проект реализован на C++17 в виде библиотеки `lab2_lib`, демонстрационного CLI `lab2_cli` и набора unit-тестов на GoogleTest. Все классы, поля, поведения и ассоциации находятся в `include/airline/Airline.h`, иерархия исключений — в `include/airline/Exceptions.h`, реализации — в `src/*.cpp`.
+Проект реализован на C++17 в виде библиотеки `lab2_lib`, демонстрационного CLI `lab2_cli` и набора unit-тестов на GoogleTest. Каждый класс описан в отдельном заголовке `include/airline/<Module>/<Class>.h` и реализован в `src/<Module>/<Class>.cpp`; `include/airline/Airline.h` остаётся umbrella-заголовком, который подключает все классы. Иерархия исключений — в `include/airline/Exceptions.h`, общие forward-объявления — в `include/airline/Fwd.h`.
 
 ## Выполнение количественных требований
 
@@ -42,16 +42,24 @@ lab2/
 ├── CMakeLists.txt
 ├── README.md
 ├── include/airline/
-│   ├── Airline.h          # 60 классов предметной области
-│   └── Exceptions.h       # 18 классов исключений
+│   ├── Airline.h          # umbrella-заголовок: подключает все классы
+│   ├── Fwd.h              # forward-объявления 60 классов
+│   ├── Exceptions.h       # 18 классов исключений
+│   ├── Common/            # 7 заголовков: Date.h, Address.h, ..., Person.h
+│   ├── People/            # 8 заголовков: Employee.h, Pilot.h, ..., CrewAssignment.h
+│   ├── Fleet/             # 8 заголовков: AircraftType.h, ..., Hangar.h
+│   ├── Operations/        # 10 заголовков: Airport.h, ..., NavigationSystem.h
+│   ├── Commerce/          # 11 заголовков: Seat.h, ..., LoyaltyAccount.h
+│   ├── Services/          # 6 заголовков: Baggage.h, ..., CustomerFeedback.h
+│   └── Management/        # 10 заголовков: Department.h, ..., AirlineCompany.h
 ├── src/
-│   ├── Common.cpp         # Date, Address, ContactInfo, Passport, Visa, Money, Person
-│   ├── People.cpp         # сотрудники, пассажиры, экипажи
-│   ├── Fleet.cpp          # типы ВС, топливо, двигатели, самолёты, ангар
-│   ├── Operations.cpp     # аэропорты, маршруты, рейсы, ВПП, гейты, погода
-│   ├── Commerce.cpp       # места, билеты, брони, тарифы, оплата, лояльность
-│   ├── Services.cpp       # багаж, груз, питание, стойки регистрации, отзывы
-│   ├── Management.cpp     # департаменты, хабы, ТО, журналы, отчёты, компания
+│   ├── Common/            # Date.cpp, Address.cpp, ... + Internal.h
+│   ├── People/            # Employee.cpp, Pilot.cpp, ... + Internal.h
+│   ├── Fleet/             # AircraftType.cpp, ... + Internal.h
+│   ├── Operations/        # Airport.cpp, Flight.cpp, ... + Internal.h
+│   ├── Commerce/          # Seat.cpp, Ticket.cpp, ... + Internal.h
+│   ├── Services/          # Baggage.cpp, Cargo.cpp, ... + Internal.h
+│   ├── Management/        # Department.cpp, AirlineCompany.cpp, ... + Internal.h
 │   └── demo.cpp           # сквозной демонстрационный сценарий
 ├── tests/
 │   ├── test_airline.cpp      # 18 сквозных тестов домена
