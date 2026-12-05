@@ -25,6 +25,7 @@ set(LAB2_COMMON_SOURCES
     src/Common/Money.cpp
     src/Common/Person.cpp
 )
+
 set(LAB2_PEOPLE_SOURCES
     src/People/Employee.cpp
     src/People/Pilot.cpp
@@ -35,6 +36,7 @@ set(LAB2_PEOPLE_SOURCES
     src/People/Crew.cpp
     src/People/CrewAssignment.cpp
 )
+
 set(LAB2_FLEET_SOURCES
     src/Fleet/AircraftType.cpp
     src/Fleet/FuelTank.cpp
@@ -45,6 +47,7 @@ set(LAB2_FLEET_SOURCES
     src/Fleet/PrivateJet.cpp
     src/Fleet/Hangar.cpp
 )
+
 set(LAB2_OPERATIONS_SOURCES
     src/Operations/Airport.cpp
     src/Operations/FlightRoute.cpp
@@ -57,6 +60,7 @@ set(LAB2_OPERATIONS_SOURCES
     src/Operations/WeatherReport.cpp
     src/Operations/NavigationSystem.cpp
 )
+
 set(LAB2_COMMERCE_SOURCES
     src/Commerce/Seat.cpp
     src/Commerce/Ticket.cpp
@@ -70,6 +74,7 @@ set(LAB2_COMMERCE_SOURCES
     src/Commerce/LoyaltyProgram.cpp
     src/Commerce/LoyaltyAccount.cpp
 )
+
 set(LAB2_SERVICES_SOURCES
     src/Services/Baggage.cpp
     src/Services/Cargo.cpp
@@ -78,6 +83,20 @@ set(LAB2_SERVICES_SOURCES
     src/Services/CheckInDesk.cpp
     src/Services/CustomerFeedback.cpp
 )
+
+set(LAB2_MANAGEMENT_SOURCES
+    src/Management/Department.cpp
+    src/Management/Hub.cpp
+    src/Management/MaintenanceRecord.cpp
+    src/Management/MaintenanceSchedule.cpp
+    src/Management/FlightLog.cpp
+    src/Management/IncidentReport.cpp
+    src/Management/EmergencyProcedure.cpp
+    src/Management/RevenueReport.cpp
+    src/Management/CrewRoster.cpp
+    src/Management/AirlineCompany.cpp
+)
+
 add_library(lab2_lib
     ${LAB2_COMMON_SOURCES}
     ${LAB2_PEOPLE_SOURCES}
@@ -85,7 +104,7 @@ add_library(lab2_lib
     ${LAB2_OPERATIONS_SOURCES}
     ${LAB2_COMMERCE_SOURCES}
     ${LAB2_SERVICES_SOURCES}
-    src/Management.cpp
+    ${LAB2_MANAGEMENT_SOURCES}
 )
 target_include_directories(lab2_lib PUBLIC include)
 
