@@ -16,14 +16,95 @@ if (ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # === Domain model library ===
+set(LAB2_COMMON_SOURCES
+    src/Common/Date.cpp
+    src/Common/Address.cpp
+    src/Common/ContactInfo.cpp
+    src/Common/Passport.cpp
+    src/Common/Visa.cpp
+    src/Common/Money.cpp
+    src/Common/Person.cpp
+)
+
+set(LAB2_PEOPLE_SOURCES
+    src/People/Employee.cpp
+    src/People/Pilot.cpp
+    src/People/FlightAttendant.cpp
+    src/People/Mechanic.cpp
+    src/People/Dispatcher.cpp
+    src/People/Passenger.cpp
+    src/People/Crew.cpp
+    src/People/CrewAssignment.cpp
+)
+
+set(LAB2_FLEET_SOURCES
+    src/Fleet/AircraftType.cpp
+    src/Fleet/FuelTank.cpp
+    src/Fleet/Engine.cpp
+    src/Fleet/Aircraft.cpp
+    src/Fleet/Airliner.cpp
+    src/Fleet/CargoPlane.cpp
+    src/Fleet/PrivateJet.cpp
+    src/Fleet/Hangar.cpp
+)
+
+set(LAB2_OPERATIONS_SOURCES
+    src/Operations/Airport.cpp
+    src/Operations/FlightRoute.cpp
+    src/Operations/Flight.cpp
+    src/Operations/FlightSchedule.cpp
+    src/Operations/FlightPlan.cpp
+    src/Operations/Runway.cpp
+    src/Operations/Gate.cpp
+    src/Operations/Terminal.cpp
+    src/Operations/WeatherReport.cpp
+    src/Operations/NavigationSystem.cpp
+)
+
+set(LAB2_COMMERCE_SOURCES
+    src/Commerce/Seat.cpp
+    src/Commerce/Ticket.cpp
+    src/Commerce/Booking.cpp
+    src/Commerce/BoardingPass.cpp
+    src/Commerce/Fare.cpp
+    src/Commerce/Payment.cpp
+    src/Commerce/Invoice.cpp
+    src/Commerce/RefundPolicy.cpp
+    src/Commerce/PricingEngine.cpp
+    src/Commerce/LoyaltyProgram.cpp
+    src/Commerce/LoyaltyAccount.cpp
+)
+
+set(LAB2_SERVICES_SOURCES
+    src/Services/Baggage.cpp
+    src/Services/Cargo.cpp
+    src/Services/Meal.cpp
+    src/Services/CateringOrder.cpp
+    src/Services/CheckInDesk.cpp
+    src/Services/CustomerFeedback.cpp
+)
+
+set(LAB2_MANAGEMENT_SOURCES
+    src/Management/Department.cpp
+    src/Management/Hub.cpp
+    src/Management/MaintenanceRecord.cpp
+    src/Management/MaintenanceSchedule.cpp
+    src/Management/FlightLog.cpp
+    src/Management/IncidentReport.cpp
+    src/Management/EmergencyProcedure.cpp
+    src/Management/RevenueReport.cpp
+    src/Management/CrewRoster.cpp
+    src/Management/AirlineCompany.cpp
+)
+
 add_library(lab2_lib
-    src/Common.cpp
-    src/People.cpp
-    src/Fleet.cpp
-    src/Operations.cpp
-    src/Commerce.cpp
-    src/Services.cpp
-    src/Management.cpp
+    ${LAB2_COMMON_SOURCES}
+    ${LAB2_PEOPLE_SOURCES}
+    ${LAB2_FLEET_SOURCES}
+    ${LAB2_OPERATIONS_SOURCES}
+    ${LAB2_COMMERCE_SOURCES}
+    ${LAB2_SERVICES_SOURCES}
+    ${LAB2_MANAGEMENT_SOURCES}
 )
 target_include_directories(lab2_lib PUBLIC include)
 
