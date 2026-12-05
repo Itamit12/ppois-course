@@ -45,11 +45,23 @@ set(LAB2_FLEET_SOURCES
     src/Fleet/PrivateJet.cpp
     src/Fleet/Hangar.cpp
 )
+set(LAB2_OPERATIONS_SOURCES
+    src/Operations/Airport.cpp
+    src/Operations/FlightRoute.cpp
+    src/Operations/Flight.cpp
+    src/Operations/FlightSchedule.cpp
+    src/Operations/FlightPlan.cpp
+    src/Operations/Runway.cpp
+    src/Operations/Gate.cpp
+    src/Operations/Terminal.cpp
+    src/Operations/WeatherReport.cpp
+    src/Operations/NavigationSystem.cpp
+)
 add_library(lab2_lib
     ${LAB2_COMMON_SOURCES}
     ${LAB2_PEOPLE_SOURCES}
     ${LAB2_FLEET_SOURCES}
-    src/Operations.cpp
+    ${LAB2_OPERATIONS_SOURCES}
     src/Commerce.cpp
     src/Services.cpp
     src/Management.cpp
