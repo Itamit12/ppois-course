@@ -561,3 +561,14 @@ cmake -S lab2 -B lab2/build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON -DCOVE
 cmake --build lab2/build
 cmake --build lab2/build --target coverage
 ```
+
+## CI и релизы
+
+На каждый push в любую ветку (включая merge в `main`) GitHub Actions:
+
+1. запускает `cppcheck` по `lab1` и `lab2`;
+2. собирает и тестирует оба проекта на Windows и Linux, на Linux проверяет покрытие не ниже 90%;
+3. проверяет количественные требования модели lab2;
+4. при успехе публикует GitHub Release с четырьмя CLI-бинарниками.
+
+Для обычных пушей создаётся пререлиз `build-<номер запуска>`, для тегов `v*` — обычный релиз с именем тега. Если хотя бы одна сборка или тест упали, релиз не публикуется.
