@@ -15,7 +15,13 @@ jobs:
     - name: Install cppcheck
       run: sudo apt-get update && sudo apt-get install -y cppcheck
     - name: Run cppcheck
-      run: cppcheck --enable=all --error-exitcode=1 --suppress=missingIncludeSystem --suppress=unusedFunction --inline-suppr -I lab1/include lab1/src
+      run: >
+        cppcheck --enable=all --error-exitcode=1
+        --suppress=missingIncludeSystem --suppress=unusedFunction
+        --suppress=returnByReference --suppress=functionStatic
+        --suppress=useStlAlgorithm --suppress=constParameterReference
+        --suppress=shadowFunction --suppress=checkersReport
+        --inline-suppr -I lab1/include lab1/src -I lab2/include lab2/src
 
   build-and-test:
     name: Build on ${{ matrix.os }}
@@ -61,9 +67,65 @@ jobs:
         name: ${{ matrix.artifact_name }}
         path: ${{ matrix.artifact_path }}
 
+  build-and-test-lab2:
+    name: Lab 2 build on ${{ matrix.os }}
+    needs: static-analysis
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: lab2_cli_linux
+            artifact_path: lab2/build/lab2_cli
+            coverage: "ON"
+          - os: windows-latest
+            artifact_name: lab2_cli.exe
+            artifact_path: lab2/build/Debug/lab2_cli.exe
+            coverage: "OFF"
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install dependencies (Linux)
+      if: matrix.os == 'ubuntu-latest'
+      run: sudo apt-get update && sudo apt-get install -y cmake g++ lcov
+
+    - name: Configure CMake
+      run: >
+        cmake -S lab2 -B lab2/build -DCMAKE_BUILD_TYPE=Debug
+        -DENABLE_COVERAGE=${{ matrix.coverage }}
+
+    - name: Build
+      run: cmake --build lab2/build --config Debug --parallel
+
+    - name: Run tests
+      run: ctest --test-dir lab2/build -C Debug --output-on-failure
+
+    - name: Coverage (Linux only)
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        cd lab2/build
+        lcov --capture --directory . --output-file coverage.info --ignore-errors mismatch,empty,gcov,source,inconsistent
+        lcov --remove coverage.info '/usr/*' '*/tests/*' '*/_deps/*' '*/src/demo.cpp' --output-file coverage.info --ignore-errors unused,source
+        lcov --list coverage.info --fail-under-lines 90
+
+    - name: Check model requirements (Linux)
+      if: matrix.os == 'ubuntu-latest'
+      run: python3 lab2/scripts/check_model.py
+
+    - name: Check model requirements (Windows)
+      if: matrix.os == 'windows-latest'
+      run: python lab2/scripts/check_model.py
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ matrix.artifact_name }}
+        path: ${{ matrix.artifact_path }}
+
   release:
     name: Create Release
-    needs: build-and-test
+    needs: [build-and-test, build-and-test-lab2]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:

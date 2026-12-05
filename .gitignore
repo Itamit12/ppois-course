@@ -1,5 +1,7 @@
 # === Build artifacts ===
 build/
+build-*/
+build_*/
 out/
 cmake-build-*/
 *.o
@@ -50,6 +52,9 @@ Desktop.ini
 lab*/docs/html/
 lab*/docs/latex/
 lab*/docs/xml/
+/html/
+/latex/
+/xml/
 
 # === vcpkg ===
 vcpkg_installed/
