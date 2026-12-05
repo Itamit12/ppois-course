@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Count classes, fields and behaviours declared in Airline.h.
+"""Count classes, fields and behaviours declared in the per-class headers.
 
 The script is a lightweight sanity check for the quantitative requirements of
-lab 2. It intentionally counts only declarations that end with a semicolon and
-skips constructors, destructors, getters and setters.
+lab 2. Declarations live in include/airline/<Module>/<Class>.h. The script
+intentionally counts only declarations that end with a semicolon and skips
+constructors, destructors, getters and setters.
 """
 
 import re
@@ -11,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HEADER = ROOT / "include" / "airline" / "Airline.h"
+HEADER_DIR = ROOT / "include" / "airline"
 EXCEPTIONS = ROOT / "include" / "airline" / "Exceptions.h"
 
 MIN_CLASSES = 50
@@ -19,20 +20,19 @@ MIN_FIELDS = 150
 MIN_BEHAVIOURS = 100
 MIN_EXCEPTIONS = 12
 
-class_re = re.compile(r"^class\s+(\w+)")
+class_re = re.compile(r"^class\s+(\w+)[^;]*\{\s*$")
 field_re = re.compile(r"^\s+[A-Za-z_][\w:<>,\s\*&]*?\s+([a-zA-Z]\w*)_;\s*$")
 method_re = re.compile(
     r"^\s+(?:virtual\s+|static\s+|explicit\s+)?[A-Za-z_][\w:<>,\s\*&]*?\s+(\w+)\s*\("
 )
 
 
-def main() -> int:
-    classes: dict[str, dict[str, object]] = {}
+def scan_header(path: Path, classes: dict[str, dict[str, object]]) -> None:
     current = None
     access = "private"
     pending = ""
 
-    for raw_line in HEADER.read_text(encoding="utf-8").splitlines():
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
         line = raw_line
         if pending:
             line = pending + " " + raw_line.strip()
@@ -66,6 +66,13 @@ def main() -> int:
         if name == current or name.startswith(("get", "set")):
             continue
         classes[current]["methods"].append(name)
+
+
+def main() -> int:
+    classes: dict[str, dict[str, object]] = {}
+    headers = sorted(HEADER_DIR.glob("*/*.h"))
+    for header in headers:
+        scan_header(header, classes)
 
     exceptions = re.findall(
         r"^class\s+(\w+)\s*:\s*public\s+\w+",
