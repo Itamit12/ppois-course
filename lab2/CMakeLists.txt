@@ -57,12 +57,25 @@ set(LAB2_OPERATIONS_SOURCES
     src/Operations/WeatherReport.cpp
     src/Operations/NavigationSystem.cpp
 )
+set(LAB2_COMMERCE_SOURCES
+    src/Commerce/Seat.cpp
+    src/Commerce/Ticket.cpp
+    src/Commerce/Booking.cpp
+    src/Commerce/BoardingPass.cpp
+    src/Commerce/Fare.cpp
+    src/Commerce/Payment.cpp
+    src/Commerce/Invoice.cpp
+    src/Commerce/RefundPolicy.cpp
+    src/Commerce/PricingEngine.cpp
+    src/Commerce/LoyaltyProgram.cpp
+    src/Commerce/LoyaltyAccount.cpp
+)
 add_library(lab2_lib
     ${LAB2_COMMON_SOURCES}
     ${LAB2_PEOPLE_SOURCES}
     ${LAB2_FLEET_SOURCES}
     ${LAB2_OPERATIONS_SOURCES}
-    src/Commerce.cpp
+    ${LAB2_COMMERCE_SOURCES}
     src/Services.cpp
     src/Management.cpp
 )
