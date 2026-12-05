@@ -35,10 +35,20 @@ set(LAB2_PEOPLE_SOURCES
     src/People/Crew.cpp
     src/People/CrewAssignment.cpp
 )
+set(LAB2_FLEET_SOURCES
+    src/Fleet/AircraftType.cpp
+    src/Fleet/FuelTank.cpp
+    src/Fleet/Engine.cpp
+    src/Fleet/Aircraft.cpp
+    src/Fleet/Airliner.cpp
+    src/Fleet/CargoPlane.cpp
+    src/Fleet/PrivateJet.cpp
+    src/Fleet/Hangar.cpp
+)
 add_library(lab2_lib
     ${LAB2_COMMON_SOURCES}
     ${LAB2_PEOPLE_SOURCES}
-    src/Fleet.cpp
+    ${LAB2_FLEET_SOURCES}
     src/Operations.cpp
     src/Commerce.cpp
     src/Services.cpp
