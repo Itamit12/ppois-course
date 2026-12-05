@@ -70,13 +70,21 @@ set(LAB2_COMMERCE_SOURCES
     src/Commerce/LoyaltyProgram.cpp
     src/Commerce/LoyaltyAccount.cpp
 )
+set(LAB2_SERVICES_SOURCES
+    src/Services/Baggage.cpp
+    src/Services/Cargo.cpp
+    src/Services/Meal.cpp
+    src/Services/CateringOrder.cpp
+    src/Services/CheckInDesk.cpp
+    src/Services/CustomerFeedback.cpp
+)
 add_library(lab2_lib
     ${LAB2_COMMON_SOURCES}
     ${LAB2_PEOPLE_SOURCES}
     ${LAB2_FLEET_SOURCES}
     ${LAB2_OPERATIONS_SOURCES}
     ${LAB2_COMMERCE_SOURCES}
-    src/Services.cpp
+    ${LAB2_SERVICES_SOURCES}
     src/Management.cpp
 )
 target_include_directories(lab2_lib PUBLIC include)
