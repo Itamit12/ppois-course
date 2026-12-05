@@ -16,8 +16,17 @@ if (ENABLE_COVERAGE AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # === Domain model library ===
+set(LAB2_COMMON_SOURCES
+    src/Common/Date.cpp
+    src/Common/Address.cpp
+    src/Common/ContactInfo.cpp
+    src/Common/Passport.cpp
+    src/Common/Visa.cpp
+    src/Common/Money.cpp
+    src/Common/Person.cpp
+)
 add_library(lab2_lib
-    src/Common.cpp
+    ${LAB2_COMMON_SOURCES}
     src/People.cpp
     src/Fleet.cpp
     src/Operations.cpp
